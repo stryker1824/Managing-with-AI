@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: 60k-and-more
+    runtime: python
+    rootDir: flight-booking-app
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn server:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+    # Without a persistent disk, 60kmore.db resets to the seeded state on every
+    # deploy/restart (Render's filesystem is otherwise ephemeral). Uncomment
+    # this to keep bookings across restarts — requires a paid instance type.
+    # disk:
+    #   name: sqlite-data
+    #   mountPath: /opt/render/project/src/flight-booking-app
+    #   sizeGB: 1

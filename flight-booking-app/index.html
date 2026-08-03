@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>60K and More — Book Flights</title>
+<meta name="description" content="60K and More: we'll take you 60,000 — and more. Search and book flights. Demo application — no real payments are processed." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><text y=%2220%22 font-size=%2220%22>🛫</text></svg>" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="header-inner container">
+    <a class="logo" href="#" id="logoLink" aria-label="60K and More home">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21.5 15.5L14 13V6.5C14 5.4 13.1 4.5 12 4.5C10.9 4.5 10 5.4 10 6.5V13L2.5 15.5V17.5L10 15.5V19.5L7.5 21V22.5L12 21.5L16.5 22.5V21L14 19.5V15.5L21.5 17.5V15.5Z" fill="currentColor"/>
+      </svg>
+      <span class="logo-full">60K and More</span>
+      <span class="logo-short">60K</span>
+    </a>
+    <nav class="main-nav" id="mainNav">
+      <a href="#" class="nav-link active" data-nav="book">Book Flights</a>
+      <a href="#" class="nav-link" data-nav="trips">My Trips</a>
+      <a href="#" class="nav-link" data-nav="help">Help</a>
+    </nav>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="stepper" id="stepper" hidden>
+  <div class="stepper-inner container">
+    <div class="step" data-step="results"><span class="step-dot">1</span><span class="step-label">Flights</span></div>
+    <div class="step" data-step="passengers"><span class="step-dot">2</span><span class="step-label">Passengers</span></div>
+    <div class="step" data-step="seats"><span class="step-dot">3</span><span class="step-label">Seats</span></div>
+    <div class="step" data-step="payment"><span class="step-dot">4</span><span class="step-label">Payment</span></div>
+    <div class="step" data-step="confirmation"><span class="step-dot">5</span><span class="step-label">Done</span></div>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- ============ SEARCH SCREEN ============ -->
+  <section class="screen active" id="screen-search">
+    <div class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <svg class="hero-illustration" viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M8 118 C 55 92, 88 82, 128 60" stroke="rgba(255,255,255,0.35)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+        <g opacity="0.25" fill="#ffffff">
+          <ellipse cx="28" cy="114" rx="22" ry="10"/>
+          <ellipse cx="46" cy="109" rx="15" ry="7"/>
+          <ellipse cx="172" cy="28" rx="18" ry="8"/>
+          <ellipse cx="190" cy="24" rx="12" ry="6"/>
+        </g>
+        <g transform="translate(130,58) rotate(-18)">
+          <ellipse cx="0" cy="0" rx="48" ry="9" fill="var(--color-accent)"/>
+          <path d="M46 0 L60 -3 L60 3 Z" fill="var(--color-accent)"/>
+          <path d="M-44 -4 L-58 -22 L-38 -6 Z" fill="var(--color-accent)"/>
+          <path d="M-6 6 L-34 34 L4 12 Z" fill="#ffffff" opacity="0.85"/>
+          <g fill="#051529" opacity="0.35">
+            <circle cx="-24" cy="-1" r="1.6"/>
+            <circle cx="-16" cy="-1" r="1.6"/>
+            <circle cx="-8" cy="-1" r="1.6"/>
+            <circle cx="0" cy="-1" r="1.6"/>
+            <circle cx="8" cy="-1" r="1.6"/>
+            <circle cx="16" cy="-1" r="1.6"/>
+          </g>
+        </g>
+      </svg>
+      <div class="container hero-inner">
+        <h1>We'll take you 60,000 — and more.</h1>
+        <p class="hero-sub">Search hundreds of routes and climb aboard in minutes.</p>
+
+        <div class="search-card" role="search">
+          <div class="trip-type" id="tripType" role="tablist" aria-label="Trip type">
+            <button class="trip-type-btn active" data-trip="roundtrip" role="tab" aria-selected="true">Round trip</button>
+            <button class="trip-type-btn" data-trip="oneway" role="tab" aria-selected="false">One way</button>
+          </div>
+
+          <form id="searchForm" novalidate>
+            <div class="field-row locations">
+              <div class="field autocomplete-field">
+                <label for="originInput">From</label>
+                <input type="text" id="originInput" placeholder="City or airport" autocomplete="off" required />
+                <input type="hidden" id="originCode" />
+                <div class="autocomplete-list" id="originList" hidden></div>
+              </div>
+
+              <button type="button" class="swap-btn" id="swapBtn" aria-label="Swap origin and destination">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 7H19M19 7L15 3M19 7L15 11M17 17H5M5 17L9 21M5 17L9 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+
+              <div class="field autocomplete-field">
+                <label for="destInput">To</label>
+                <input type="text" id="destInput" placeholder="City or airport" autocomplete="off" required />
+                <input type="hidden" id="destCode" />
+                <div class="autocomplete-list" id="destList" hidden></div>
+              </div>
+            </div>
+
+            <div class="field-row dates">
+              <div class="field">
+                <label for="departDate">Depart</label>
+                <input type="date" id="departDate" required />
+              </div>
+              <div class="field" id="returnDateField">
+                <label for="returnDate">Return</label>
+                <input type="date" id="returnDate" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field passenger-field">
+                <label for="paxSummaryBtn">Passengers &amp; class</label>
+                <button type="button" class="pax-summary-btn" id="paxSummaryBtn" aria-haspopup="true" aria-expanded="false">
+                  <span id="paxSummaryText">1 Adult, Economy</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="pax-popover" id="paxPopover" hidden>
+                  <div class="pax-row">
+                    <div>
+                      <div class="pax-row-title">Adults</div>
+                      <div class="pax-row-sub">Age 12+</div>
+                    </div>
+                    <div class="stepper-control">
+                      <button type="button" class="step-btn" data-pax="adults" data-dir="-1" aria-label="Decrease adults">−</button>
+                      <span id="adultsCount">1</span>
+                      <button type="button" class="step-btn" data-pax="adults" data-dir="1" aria-label="Increase adults">+</button>
+                    </div>
+                  </div>
+                  <div class="pax-row">
+                    <div>
+                      <div class="pax-row-title">Children</div>
+                      <div class="pax-row-sub">Age 2–11</div>
+                    </div>
+                    <div class="stepper-control">
+                      <button type="button" class="step-btn" data-pax="children" data-dir="-1" aria-label="Decrease children">−</button>
+                      <span id="childrenCount">0</span>
+                      <button type="button" class="step-btn" data-pax="children" data-dir="1" aria-label="Increase children">+</button>
+                    </div>
+                  </div>
+                  <div class="pax-row cabin-row">
+                    <div class="pax-row-title">Cabin class</div>
+                    <select id="cabinClass">
+                      <option value="economy">Economy</option>
+                      <option value="premium">Premium Economy</option>
+                      <option value="business">Business</option>
+                      <option value="first">First Class</option>
+                    </select>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-block" id="paxDoneBtn">Done</button>
+                </div>
+              </div>
+            </div>
+
+            <p class="field-error" id="searchError" hidden></p>
+
+            <button type="submit" class="btn btn-primary btn-block btn-search">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Search flights
+            </button>
+            <button type="button" class="sample-search-link" id="sampleSearchBtn">✨ Try a sample search</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="container perks">
+      <div class="perk"><div class="perk-icon">🧳</div><div><h3>Flexible baggage</h3><p>Add checked bags anytime before departure.</p></div></div>
+      <div class="perk"><div class="perk-icon">💺</div><div><h3>Pick your seat</h3><p>Choose from live seat maps on every flight.</p></div></div>
+      <div class="perk"><div class="perk-icon">🔒</div><div><h3>Secure checkout</h3><p>Simple, guided booking from search to confirmation.</p></div></div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS SCREEN ============ -->
+  <section class="screen" id="screen-results">
+    <div class="container">
+      <button class="back-link" data-back="search">← Edit search</button>
+      <div class="route-summary" id="routeSummary"></div>
+      <div class="weather-card" id="weatherCard" hidden></div>
+
+      <div class="results-layout">
+        <aside class="filters-panel" id="filtersPanel">
+          <div class="filters-header">
+            <h2>Filters</h2>
+            <button class="icon-btn" id="closeFilters" aria-label="Close filters">✕</button>
+          </div>
+          <div class="filter-group">
+            <h3>Stops</h3>
+            <label class="checkbox-row"><input type="checkbox" class="filter-stops" value="0" checked /> Nonstop</label>
+            <label class="checkbox-row"><input type="checkbox" class="filter-stops" value="1" checked /> 1 stop</label>
+            <label class="checkbox-row"><input type="checkbox" class="filter-stops" value="2" checked /> 2+ stops</label>
+          </div>
+          <div class="filter-group">
+            <h3>Airlines</h3>
+            <div id="airlineFilters"></div>
+          </div>
+          <div class="filter-group">
+            <h3>Aircraft</h3>
+            <div id="aircraftFilters"></div>
+          </div>
+          <div class="filter-group">
+            <h3>Max price <span id="maxPriceLabel"></span></h3>
+            <input type="range" id="priceRange" min="0" max="5000" step="10" />
+          </div>
+          <div class="filter-group">
+            <h3>Departure time</h3>
+            <div class="chip-group" id="departTimeChips">
+              <button type="button" class="chip active" data-range="0-24">Any</button>
+              <button type="button" class="chip" data-range="5-12">Morning</button>
+              <button type="button" class="chip" data-range="12-17">Afternoon</button>
+              <button type="button" class="chip" data-range="17-21">Evening</button>
+              <button type="button" class="chip" data-range="21-29">Night</button>
+            </div>
+          </div>
+        </aside>
+
+        <div class="results-main">
+          <div class="results-toolbar">
+            <button class="btn btn-outline btn-filters-toggle" id="openFilters">Filters</button>
+            <div class="sort-control">
+              <label for="sortSelect">Sort</label>
+              <select id="sortSelect">
+                <option value="price">Cheapest</option>
+                <option value="duration">Fastest</option>
+                <option value="depart">Earliest departure</option>
+              </select>
+            </div>
+          </div>
+          <h2 class="results-heading" id="resultsHeading">Select your flight</h2>
+          <div class="flight-list" id="flightList"></div>
+          <div class="empty-state" id="emptyState" hidden>
+            <svg class="empty-state-illustration" width="140" height="100" viewBox="0 0 140 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <g opacity="0.6" fill="var(--color-border)">
+                <ellipse cx="30" cy="70" rx="26" ry="12"/>
+                <ellipse cx="55" cy="65" rx="18" ry="9"/>
+                <ellipse cx="110" cy="30" rx="22" ry="10"/>
+                <ellipse cx="90" cy="26" rx="14" ry="7"/>
+              </g>
+              <g transform="translate(52,44) rotate(-12) scale(1.6)" fill="var(--color-muted)">
+                <path d="M21.5 15.5L14 13V6.5C14 5.4 13.1 4.5 12 4.5C10.9 4.5 10 5.4 10 6.5V13L2.5 15.5V17.5L10 15.5V19.5L7.5 21V22.5L12 21.5L16.5 22.5V21L14 19.5V15.5L21.5 17.5V15.5Z"/>
+              </g>
+            </svg>
+            <p>No flights match your filters. Try widening your search.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="filters-backdrop" id="filtersBackdrop" hidden></div>
+  </section>
+
+  <!-- ============ PASSENGERS SCREEN ============ -->
+  <section class="screen" id="screen-passengers">
+    <div class="container flow-layout">
+      <div class="flow-main">
+        <button class="back-link" data-back="results">← Back to flights</button>
+        <h2>Who's flying?</h2>
+        <p class="section-sub">Enter names exactly as they appear on government-issued ID.</p>
+        <form id="passengersForm" novalidate>
+          <div id="passengerCards"></div>
+
+          <div class="card contact-card">
+            <h3>Contact information</h3>
+            <p class="section-sub">Your booking confirmation will be sent here.</p>
+            <div class="field-row">
+              <div class="field">
+                <label for="contactEmail">Email</label>
+                <input type="email" id="contactEmail" required />
+              </div>
+              <div class="field">
+                <label for="contactPhone">Phone</label>
+                <input type="tel" id="contactPhone" required placeholder="(555) 555-5555" />
+              </div>
+            </div>
+            <label class="checkbox-row"><input type="checkbox" id="specialAssistance" /> I need special assistance (wheelchair, etc.)</label>
+          </div>
+
+          <p class="field-error" id="passengersError" hidden></p>
+          <button type="submit" class="btn btn-primary btn-continue">Continue to seats</button>
+        </form>
+      </div>
+      <aside class="flow-summary" id="passengersSummary"></aside>
+    </div>
+  </section>
+
+  <!-- ============ SEATS SCREEN ============ -->
+  <section class="screen" id="screen-seats">
+    <div class="container flow-layout">
+      <div class="flow-main">
+        <button class="back-link" data-back="passengers">← Back to passengers</button>
+        <h2>Choose your seats</h2>
+        <div class="seat-target" id="seatTarget"></div>
+
+        <div class="seat-legend">
+          <span><i class="legend-swatch available"></i> Available</span>
+          <span><i class="legend-swatch selected"></i> Selected</span>
+          <span><i class="legend-swatch occupied"></i> Taken</span>
+          <span><i class="legend-swatch extra"></i> Extra legroom</span>
+        </div>
+
+        <div class="seat-map-wrap">
+          <div class="seat-map" id="seatMap"></div>
+        </div>
+
+        <p class="field-error" id="seatsError" hidden></p>
+        <div class="seat-nav-buttons">
+          <button class="btn btn-outline" id="seatPrevBtn" disabled>Previous</button>
+          <button class="btn btn-primary" id="seatNextBtn">Next passenger</button>
+        </div>
+      </div>
+      <aside class="flow-summary" id="seatsSummary"></aside>
+    </div>
+  </section>
+
+  <!-- ============ PAYMENT SCREEN ============ -->
+  <section class="screen" id="screen-payment">
+    <div class="container flow-layout">
+      <div class="flow-main">
+        <button class="back-link" data-back="seats">← Back to seats</button>
+        <h2>Payment</h2>
+        <div class="demo-banner">🧪 Demo booking flow — no real payment is processed and no card data is transmitted or stored.</div>
+
+        <button class="btn btn-outline summary-toggle-mobile" id="summaryToggleMobile" hidden>View order summary</button>
+
+        <form id="paymentForm" novalidate>
+          <div class="card">
+            <h3>Card details</h3>
+            <div class="field">
+              <label for="cardName">Name on card</label>
+              <input type="text" id="cardName" required />
+            </div>
+            <div class="field">
+              <label for="cardNumber">Card number</label>
+              <div class="card-number-wrap">
+                <input type="text" id="cardNumber" inputmode="numeric" maxlength="19" placeholder="1234 5678 9012 3456" required />
+                <span class="card-brand" id="cardBrand"></span>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="cardExpiry">Expiry (MM/YY)</label>
+                <input type="text" id="cardExpiry" inputmode="numeric" maxlength="5" placeholder="MM/YY" required />
+              </div>
+              <div class="field">
+                <label for="cardCvv">CVV</label>
+                <input type="text" id="cardCvv" inputmode="numeric" maxlength="4" placeholder="123" required />
+              </div>
+            </div>
+            <div class="field">
+              <label for="billingZip">Billing ZIP / postal code</label>
+              <input type="text" id="billingZip" required />
+            </div>
+            <label class="checkbox-row"><input type="checkbox" id="saveCard" /> Save card for future bookings (demo only)</label>
+          </div>
+
+          <p class="field-error" id="paymentError" hidden></p>
+          <button type="submit" class="btn btn-primary btn-continue" id="payBtn">Confirm &amp; pay</button>
+        </form>
+      </div>
+      <aside class="flow-summary" id="paymentSummary"></aside>
+    </div>
+  </section>
+
+  <!-- ============ CONFIRMATION SCREEN ============ -->
+  <section class="screen" id="screen-confirmation">
+    <div class="container confirmation-layout">
+      <div class="confirmation-check" aria-hidden="true">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" stroke="currentColor" stroke-width="1.5"/><path d="M7 12.5L10.5 16L17 8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="confirmation-plane-flourish" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 30 C 12 24, 18 20, 26 12" stroke="currentColor" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round" opacity="0.6"/>
+          <path d="M21.5 15.5L14 13V6.5C14 5.4 13.1 4.5 12 4.5C10.9 4.5 10 5.4 10 6.5V13L2.5 15.5V17.5L10 15.5V19.5L7.5 21V22.5L12 21.5L16.5 22.5V21L14 19.5V15.5L21.5 17.5V15.5Z" fill="currentColor" transform="translate(14,-4) rotate(35 12 12)"/>
+        </svg>
+      </div>
+      <h2>Booking confirmed!</h2>
+      <p class="section-sub">A confirmation has been sent to your email. Reference code:</p>
+      <div class="booking-ref" id="bookingRef"></div>
+
+      <div class="confirmation-details" id="confirmationDetails"></div>
+
+      <div class="confirmation-actions">
+        <button class="btn btn-outline" id="downloadIcsBtn">Add to calendar (.ics)</button>
+        <button class="btn btn-outline" id="printBtn">Print / Save PDF</button>
+        <button class="btn btn-primary" id="newBookingBtn">Book another flight</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MY TRIPS SCREEN ============ -->
+  <section class="screen" id="screen-trips">
+    <div class="container">
+      <h2>My Trips</h2>
+      <p class="section-sub">Bookings you complete are saved to the server's database, so they'll be here next time you visit — from any browser or device pointed at this server.</p>
+      <div class="trips-list" id="tripsList"></div>
+      <div class="empty-state" id="tripsEmptyState" hidden>
+        <svg class="empty-state-illustration" width="140" height="100" viewBox="0 0 140 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g opacity="0.6" fill="var(--color-border)">
+            <ellipse cx="30" cy="70" rx="26" ry="12"/>
+            <ellipse cx="55" cy="65" rx="18" ry="9"/>
+            <ellipse cx="110" cy="30" rx="22" ry="10"/>
+            <ellipse cx="90" cy="26" rx="14" ry="7"/>
+          </g>
+          <g transform="translate(52,44) rotate(-12) scale(1.6)" fill="var(--color-muted)">
+            <path d="M21.5 15.5L14 13V6.5C14 5.4 13.1 4.5 12 4.5C10.9 4.5 10 5.4 10 6.5V13L2.5 15.5V17.5L10 15.5V19.5L7.5 21V22.5L12 21.5L16.5 22.5V21L14 19.5V15.5L21.5 17.5V15.5Z"/>
+          </g>
+        </svg>
+        <p>You haven't booked any trips yet.</p>
+        <button type="button" class="btn btn-primary" data-nav="book">Search flights</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HELP SCREEN ============ -->
+  <section class="screen" id="screen-help">
+    <div class="container help-content">
+      <h2>Help &amp; how 60K and More works</h2>
+
+      <div class="card">
+        <h3>1. Search for a flight</h3>
+        <p>Choose Round trip or One way, type a city or airport code into From/To and pick it from the dropdown list, then set your travel date(s) and the passengers &amp; cabin class you need.</p>
+      </div>
+      <div class="card">
+        <h3>2. Compare and filter results</h3>
+        <p>Use the Filters panel to narrow flights by number of stops, airline, aircraft type, price, or departure time, and sort by cheapest, fastest, or earliest departure. Tap a flight to expand its Basic, Standard, and Flex fares — each lists what's included, like bags, seat selection, changes, and refundability.</p>
+      </div>
+      <div class="card">
+        <h3>3. Check the weather</h3>
+        <p>A weather widget shows conditions at your destination (and, when picking your return flight, back at your origin). Trips departing within 10 days get a day-specific forecast; further out you'll see a seasonal outlook instead, since real forecasts don't reach that far either.</p>
+      </div>
+      <div class="card">
+        <h3>4. Enter passenger details</h3>
+        <p>Add a name and date of birth for everyone traveling, plus one contact email and phone number for the booking. Children are priced at a discount versus the adult fare.</p>
+      </div>
+      <div class="card">
+        <h3>5. Pick your seats</h3>
+        <p>Choose a seat for each passenger, on each leg of the trip. Extra-legroom rows are marked separately and carry a small fee on Basic fares — they're included free on Standard and Flex.</p>
+      </div>
+      <div class="card">
+        <h3>6. Pay and confirm</h3>
+        <p>Enter payment details to receive a booking reference, a downloadable calendar (.ics) file, and a printable confirmation. The trip is also saved to <strong>My Trips</strong> automatically.</p>
+      </div>
+      <div class="card">
+        <h3>About My Trips</h3>
+        <p>Trips are stored in a SQLite database on the server (not in your browser), so they'll still be there if you close the tab, refresh the page, or come back from a different browser — as long as you're pointed at the same server.</p>
+      </div>
+      <div class="card">
+        <h3>About this site</h3>
+        <p>60K and More is a demo booking flow. Flights, prices, and seat availability are generated for illustration rather than pulled from a real inventory; airline names and aircraft are modeled on real-world fleets for realism. No real payment is processed, and bookings are stored in a local SQLite database on the server running this site — nothing is sent anywhere beyond that.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="mobile-bar" id="mobileBar" hidden>
+  <div class="mobile-bar-info">
+    <span class="mobile-bar-label" id="mobileBarLabel"></span>
+    <span class="mobile-bar-price" id="mobileBarPrice"></span>
+  </div>
+  <button class="btn btn-primary" id="mobileBarBtn">Continue</button>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="footer-brand">60K and More · 60kmore.com</p>
+    <p>60K and More is a demo application built for illustration purposes. No real flights or payments are involved.</p>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

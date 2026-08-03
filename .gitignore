@@ -1,0 +1,12 @@
+# SQLite database (generated at runtime by server.py)
+flight-booking-app/60kmore.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Flask logs from manual testing
+flight-booking-app/server.log
+
+# Claude Code personal/session-local settings (not meant to be shared)
+.claude/settings.local.json

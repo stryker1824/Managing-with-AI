@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "flight-booking-app",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["flight-booking-app/server.py"],
+      "port": 8532
+    }
+  ]
+}
