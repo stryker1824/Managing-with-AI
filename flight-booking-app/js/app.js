@@ -1051,7 +1051,10 @@
     if (!zip) return showError(errEl, "Please enter a billing ZIP / postal code.");
     errEl.hidden = true;
 
-    state.bookingRef = generateBookingReference(hashString(digits.slice(-4) + state.contact.email + state.departDate));
+    // Includes Date.now()/Math.random() so two bookings never collide on the
+    // same reference just because the demo autofill reuses the same card,
+    // email, and date (confirmed happening in practice on the live deploy).
+    state.bookingRef = generateBookingReference(hashString(digits.slice(-4) + state.contact.email + state.departDate + Date.now() + Math.random()));
 
     const payBtn = $("payBtn");
     payBtn.disabled = true;
